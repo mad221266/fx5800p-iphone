@@ -1,0 +1,55 @@
+
+name: FX5800P iPhone Build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download emulator source
+        run: |
+          git clone --depth 1 --branch stable https://github.com/telecomadm1145/CasioEmuMsvc.git source
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build
+
+      - name: Install Emscripten
+        run: |
+          git clone https://github.com/emscripten-core/emsdk.git emsdk
+          cd emsdk
+          ./emsdk install latest
+          ./emsdk activate latest
+
+      - name: Compile emulator
+        run: |
+          source emsdk/emsdk_env.sh
+          emcmake cmake \
+            -S source/CasioEmuMsvc \
+            -B build \
+            -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCASIOEMU_CORE_WEB=ON \
+            -DBUILD_EXECUTABLE=ON
+          cmake --build build --parallel 2
+
+      - name: Prepare WebAssembly files
+        run: |
+          mkdir -p output
+          cp build/CasioEmuCore.* output/
+          test -f output/CasioEmuCore.js
+          test -f output/CasioEmuCore.wasm
+
+      - name: Save compiled emulator
+        uses: actions/upload-artifact@v4
+        with:
+          name: fx5800p-web-core
+          path: output/
+          if-no-files-found: error
