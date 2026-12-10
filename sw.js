@@ -1,0 +1,5 @@
+const CACHE='fx5800p-v3';
+const ASSETS=['./','index.html','app.js','fx5800p.txt','manifest.json','icon.png','icon512.png','CasioEmuCore.js','CasioEmuCore.wasm','CasioEmuCore.data','LICENSE','sw.js'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{await (await caches.open(CACHE)).addAll(ASSETS);await self.skipWaiting()})()));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==location.origin)return;e.respondWith((async()=>{const c=await caches.open(CACHE);const r=await c.match(e.request)||(e.request.mode==='navigate'?await c.match('./'):null)||await fetch(e.request);if(r.type==='opaque')return r;const h=new Headers(r.headers);h.set('Cross-Origin-Opener-Policy','same-origin');h.set('Cross-Origin-Embedder-Policy','require-corp');h.set('Cross-Origin-Resource-Policy','same-origin');return new Response(r.body,{status:r.status,statusText:r.statusText,headers:h})})())});
