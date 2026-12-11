@@ -1,4 +1,4 @@
-const CACHE='fx5800p-v8.5-final';
+const CACHE='fx5800p-v8.6-save';
 const ASSETS=['./','index.html','app.js','fx5800p.txt','manifest.json','icon.png','icon512.png','CasioEmuCore.js','CasioEmuCore.wasm','CasioEmuCore.data','LICENSE','sw.js'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{await (await caches.open(CACHE)).addAll(ASSETS.map(p=>new Request(p,{cache:"reload"})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
