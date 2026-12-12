@@ -15,6 +15,10 @@ jobs:
           sudo apt-get install -y cmake ninja-build python3-fonttools unzip
       - name: Extract source
         run: unzip -q fx5800p-source.zip -d "$RUNNER_TEMP/fx"
+      - name: Install JSON header
+        run: |
+          mkdir -p "$RUNNER_TEMP/fx/source/McpPlugin"
+          curl -fL https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp -o "$RUNNER_TEMP/fx/source/McpPlugin/json.hpp"
       - name: Install Emscripten
         run: |
           git clone --depth 1 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
